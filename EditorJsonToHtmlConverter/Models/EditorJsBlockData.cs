@@ -65,10 +65,17 @@ public sealed class EditorJsBlockData : IEditorJsEntity<EditorJsBlockData>
     // New properties for image rendering
 
     /// <summary>
-    /// Gets or sets the URL for image blocks.
+    /// Gets or sets the URL for image blocks saved by <c>@editorjs/simple-image</c>.
     /// </summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
+
+    /// <summary>
+    /// Gets or sets the uploaded file for image blocks saved by <c>@editorjs/image</c>, which keeps the URL at
+    /// <c>file.url</c> rather than <c>url</c>.
+    /// </summary>
+    [JsonPropertyName("file")]
+    public EditorJsImageFile? File { get; set; }
 
     /// <summary>
     /// Gets or sets the flag indicating whether image blocks have borders.

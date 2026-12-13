@@ -8,7 +8,7 @@ A .NET 11 library that turns [Editor.js](https://editorjs.io/) JSON into HTML, e
 - **`EjsHtmlRenderer`** — renders Editor.js JSON to an HTML string (or stripped plain text) for server-side use: emails, feeds, static pages, search indexing.
 - **`EjsRenderFragment`** — a Blazor component that renders Editor.js JSON in place in a Razor page.
 
-Both share the same twelve block renderers, an optional CSS class map for styling each block type, and machine-readable documentation of every block that can be read at runtime — for example, to teach a language model how to author valid Editor.js JSON.
+Both share the same thirteen block renderers, an optional CSS class map for styling each block type, and machine-readable documentation of every block that can be read at runtime — for example, to teach a language model how to author valid Editor.js JSON.
 
 ## Contents
 
@@ -24,6 +24,7 @@ Both share the same twelve block renderers, an optional CSS class map for stylin
 - [Block documentation at runtime](#block-documentation-at-runtime)
 - [Demo application](#demo-application)
 - [Adding a block renderer](#adding-a-block-renderer)
+- [Release notes](#release-notes)
 - [License](#license)
 
 ## Installation
@@ -32,7 +33,7 @@ Both share the same twelve block renderers, an optional CSS class map for stylin
 dotnet add package EditorJsonToHtmlConverter
 ```
 
-Requires .NET 11.
+Requires .NET 11. Version 1.0.0.35 is the last release for .NET 10.
 
 ## Quick start
 
@@ -96,7 +97,7 @@ Each block's full contract — when to choose it, every `data` field it reads, w
 | `checklist` | `items[]` of `{ text, checked }` | `<ul>` of disabled checkboxes |
 | `quote` | `text`, `caption`, `alignment` | `<blockquote>` with a `<footer>` caption |
 | `table` | `content` (rows of cell strings), `withHeadings` | `<table>`, with `<thead>` when `withHeadings` is true; nothing when there are no rows |
-| `image` | `url`, `caption`, `withBorder`, `withBackground`, `stretched` | `<img>`, with the caption as `alt` text and as a line beneath |
+| `image` | `url` (or `file.url` when `url` is absent), `caption`, `withBorder`, `withBackground`, `stretched` | `<img>`, with the caption as `alt` text and as a line beneath |
 | `delimiter` | — | `<hr>` |
 | `warning` | `title`, `message` | `<div>` with a `<strong>` title and a `<p>` message |
 | `embed` | `service`, `source`, `width`, `height`, `caption` | the provider's `<iframe>` (see [Embed services](#embed-services)) |
@@ -119,6 +120,7 @@ A block's `type` is the key its tool is registered under in the Editor.js `tools
 | `quote` | [`@editorjs/quote`](https://github.com/editor-js/quote) | 2.7.6 |
 | `table` | [`@editorjs/table`](https://github.com/editor-js/table) | 2.4.5 |
 | `image` | [`@editorjs/simple-image`](https://github.com/editor-js/simple-image) | 1.6.0 |
+| `image` | [`@editorjs/image`](https://github.com/editor-js/image) | 2.10.3 — not yet load-verified: the contract is taken from the tool's documented output, which keeps the URL at `file.url` |
 | `delimiter` | [`@editorjs/delimiter`](https://github.com/editor-js/delimiter) | 1.4.2 |
 | `warning` | [`@editorjs/warning`](https://github.com/editor-js/warning) | 1.4.1 |
 | `embed` | [`@editorjs/embed`](https://github.com/editor-js/embed) | 2.8.0 |
@@ -129,7 +131,7 @@ A block's `type` is the key its tool is registered under in the Editor.js `tools
 Verified with Editor.js 2.31.5. Things to know when choosing tools:
 
 - **`@editorjs/list` 2.x** saves the same `content` / `items` shape, so its ordered and unordered lists render; its `"checklist"` style renders as a plain bulleted list, and its `meta` (start number, counter type) is not read. Use the `checklist` block for tick boxes.
-- **`@editorjs/image`** stores its URL at `data.file.url` rather than `data.url`, so it is not supported; use `@editorjs/simple-image`.
+- **`@editorjs/image`** stores its URL at `data.file.url` rather than `data.url`; the renderer reads `file.url` when `url` is absent or blank, so blocks from either image tool render. Any other fields its uploader saved in `file` are ignored.
 - The editor tools are stricter than the renderer in places, and a document authored outside the editor should respect them or it will change the next time it is saved: blank paragraphs, headings and checklist items are discarded; a quote's `alignment` is only `left` or `center`; every table row must have as many cells as the first; checklists cannot be nested. Each block's XML documentation lists these.
 
 ## Embed services
@@ -472,6 +474,10 @@ The server hosts the WebAssembly client, proxies tile requests to avoid cross-or
 4. Add the dispatch case in `EjsRenderFragment`.
 
 The new block then appears in the runtime documentation with no further change.
+
+## Release notes
+
+What changed in each version is listed in [CHANGELOG.md](https://github.com/kibblewhite/EditorJsonProcessor/blob/main/CHANGELOG.md).
 
 ## License
 

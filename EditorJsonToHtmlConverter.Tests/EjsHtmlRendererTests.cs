@@ -290,6 +290,41 @@ public class EjsHtmlRendererTests
         Assert.AreEqual(string.Empty, result);
     }
 
+    [TestMethod]
+    [DataRow("""{"url":"https://example.test/venue.jpg","caption":"Hall"}""", DisplayName = "@editorjs/simple-image saves url")]
+    [DataRow("""{"file":{"url":"https://example.test/venue.jpg"},"caption":"Hall"}""", DisplayName = "@editorjs/image saves file.url")]
+    [DataRow("""{"url":"","file":{"url":"https://example.test/venue.jpg"},"caption":"Hall"}""", DisplayName = "blank url falls back to file.url")]
+    [DataRow("""{"url":"https://example.test/venue.jpg","file":{"url":"https://example.test/other.jpg"},"caption":"Hall"}""", DisplayName = "url wins over file.url")]
+    public async Task ParseAsync_Image_TakesItsSourceFromUrlOrFileUrl(string data)
+    {
+        ArgumentNullException.ThrowIfNull(_ejs_html_renderer, nameof(_ejs_html_renderer));
+
+        // Arrange
+        string json_value = Document($$"""{"id":"i1a2b3c4d5","type":"image","data":{{data}}}""");
+
+        // Act
+        string result = await _ejs_html_renderer.ParseAsync(json_value);
+
+        // Assert
+        Assert.Contains("""<img id="i1a2b3c4d5" src="https://example.test/venue.jpg" alt="Hall" />""", result);
+    }
+
+    [TestMethod]
+    public async Task ParseAsync_Image_FromEditorJsImage_KeepsItsPresentationFlags()
+    {
+        ArgumentNullException.ThrowIfNull(_ejs_html_renderer, nameof(_ejs_html_renderer));
+
+        // Arrange - the block exactly as @editorjs/image saves it, extra uploader fields included
+        string json_value = Document("""{"id":"i1a2b3c4d5","type":"image","data":{"file":{"url":"/image/url/on/server","size":1024},"caption":"","withBorder":true,"withBackground":false,"stretched":true}}""");
+
+        // Act
+        string result = await _ejs_html_renderer.ParseAsync(json_value);
+
+        // Assert
+        Assert.Contains("""src="/image/url/on/server""", result);
+        Assert.Contains("""style="border: 1px solid #ddd; width: 100%;""", result);
+    }
+
     private static string Document(params string[] blocks)
         => $$"""{"time":0,"blocks":[{{string.Join(",", blocks)}}],"version":"0.0.0"}""";
 

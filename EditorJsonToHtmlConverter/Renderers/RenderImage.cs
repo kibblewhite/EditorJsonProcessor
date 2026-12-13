@@ -9,7 +9,9 @@
 /// resolve for the reader.
 /// </para>
 /// <para>
-/// <c>url</c> (required) — the image source. <c>caption</c> (optional) — used as the image's alternative
+/// <c>url</c> (required) — the image source. <c>@editorjs/image</c> saves it as <c>file.url</c> instead, which is
+/// read when <c>url</c> is absent or blank, so blocks from either <c>@editorjs/simple-image</c> or
+/// <c>@editorjs/image</c> render; <c>url</c> wins when both are given. <c>caption</c> (optional) — used as the image's alternative
 /// text AND shown as a centred line beneath it, so it should describe the image in plain text; markup would
 /// appear literally in the alternative text. <c>withBorder</c> (optional, default false) — draws a thin
 /// border. <c>withBackground</c> (optional, default false) — centres the image horizontally; no background is
@@ -24,6 +26,14 @@
 ///   "data": { "url": "https://example.test/venue.jpg", "caption": "The main hall set for dinner", "stretched": true }
 /// }
 /// </code>
+/// The same block as <c>@editorjs/image</c> saves it:
+/// <code>
+/// {
+///   "id": "i1a2b3c4d5",
+///   "type": "image",
+///   "data": { "file": { "url": "https://example.test/venue.jpg" }, "caption": "The main hall set for dinner", "stretched": true }
+/// }
+/// </code>
 /// </example>
 public sealed class RenderImage : IBlockRenderer
 {
@@ -33,7 +43,7 @@ public sealed class RenderImage : IBlockRenderer
     public static void Render(CustomRenderTreeBuilder render_tree_builder, EditorJsBlock block)
     {
         string id = block.Id;
-        string? url = block.Data.Url;
+        string? url = string.IsNullOrWhiteSpace(block.Data.Url) ? block.Data.File?.Url : block.Data.Url;
         string? caption = block.Data.Caption;
         bool withBorder = block.Data.WithBorder ?? false;
         bool withBackground = block.Data.WithBackground ?? false;
