@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/EditorJsonToHtmlConverter.svg)](https://www.nuget.org/packages/EditorJsonToHtmlConverter)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/kibblewhite/EditorJsonProcessor/blob/main/EditorJsonToHtmlConverter/LICENSE)
 
-A .NET 10 library that turns [Editor.js](https://editorjs.io/) JSON into HTML, either as a string on the server or as a Blazor component in a Razor page.
+A .NET 11 library that turns [Editor.js](https://editorjs.io/) JSON into HTML, either as a string on the server or as a Blazor component in a Razor page.
 
 - **`EjsHtmlRenderer`** — renders Editor.js JSON to an HTML string (or stripped plain text) for server-side use: emails, feeds, static pages, search indexing.
 - **`EjsRenderFragment`** — a Blazor component that renders Editor.js JSON in place in a Razor page.
@@ -32,7 +32,7 @@ Both share the same twelve block renderers, an optional CSS class map for stylin
 dotnet add package EditorJsonToHtmlConverter
 ```
 
-Requires .NET 10.
+Requires .NET 11.
 
 ## Quick start
 

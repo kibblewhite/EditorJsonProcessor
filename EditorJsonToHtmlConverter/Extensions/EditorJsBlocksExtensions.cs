@@ -279,7 +279,7 @@ public static class EditorJsBlocksExtensions
             return false;
         }
 
-        HashSet<string> block_ids = new(StringComparer.Ordinal);
+        HashSet<string> block_ids = [ with(StringComparer.Ordinal) ];
         foreach (JsonElement block_element in blocks_element.EnumerateArray())
         {
             bool is_renderable_block = block_element.TryGetProperty("id", out JsonElement id_element) is true
