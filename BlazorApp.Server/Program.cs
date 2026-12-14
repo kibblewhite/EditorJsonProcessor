@@ -35,8 +35,14 @@ builder.Services.AddHttpClient("tiles", client =>
 
 WebApplication app = builder.Build();
 
-app.UseBlazorFrameworkFiles();
+// From .NET 11 the fingerprinted framework files, such as _framework/blazor.webassembly.<fingerprint>.js that index.html
+// loads, exist only as routes in the static web assets endpoints manifest, not as files on disk, so UseStaticFiles cannot
+// serve them and the page stays on "Loading". MapStaticAssets serves every route in that manifest, _framework included.
+// UseBlazorFrameworkFiles must not be added back: it sends every /_framework request into its own branch, which has no
+// endpoint middleware, so those requests fail with "The request reached the end of the pipeline without executing the
+// endpoint".
 app.UseStaticFiles();
+app.MapStaticAssets();
 
 // Tile proxy — bypasses CORS for the protomaps tile server.
 // Upstream is the Protomaps API on a free, non-commercial key. Pages showing these tiles must credit

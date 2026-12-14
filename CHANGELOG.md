@@ -2,6 +2,16 @@
 
 Changes to the `EditorJsonToHtmlConverter` NuGet package. Versions before 1.0.0.33 are described in the repository's commit history.
 
+## 1.0.0.37 (2026-12-14)
+
+### Fixed
+
+- **The package contains `staticwebassets/EjsRenderFragment.razor.js` again.** 1.0.0.36 was published without it, although its `build/EditorJsonToHtmlConverter.PackageAssets.json` manifest still declares it, so every Blazor or ASP.NET Core application that referenced 1.0.0.36 failed to build with "The asset '...EjsRenderFragment.razor.js' can not be found at any of the searched locations". Use 1.0.0.37 in place of 1.0.0.36. Nothing else changed: the package still targets .NET 11 only, with `Microsoft.AspNetCore.Components.Web` 11.0.1.
+
+### Packaging
+
+- `GeneratePackageOnBuild` is now `false`. From the .NET 11 SDK on, with it `true`, the static web assets pack step runs before the build has resolved the static web assets, and the build then removes the script it had added to the package. The .NET 10 SDK, which built 1.0.0.35 with the same setting, kept it. The package is made with `dotnet pack`, which builds first, as the publish workflow already does. A clean `dotnet pack` no longer fails with "Manifest file at 'obj\Release\net11.0\staticwebassets.build.json' not found".
+
 ## 1.0.0.36 (2026-12-13)
 
 ### Breaking

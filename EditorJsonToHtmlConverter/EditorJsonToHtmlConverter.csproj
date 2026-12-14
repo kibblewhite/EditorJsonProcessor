@@ -5,7 +5,7 @@
 		<LangVersion>15.0</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<Version>1.0.0.36</Version>
+		<Version>1.0.0.37</Version>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
 		<AssemblyName>EditorJsonToHtmlConverter</AssemblyName>
 		<RootNamespace>EditorJsonToHtmlConverter</RootNamespace>
@@ -16,9 +16,8 @@
 		<ApplicationIcon>editorjs.ico</ApplicationIcon>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<!-- // Shown on nuget.org under "Release Notes"; the full history is CHANGELOG.md at the repository root. Rewrite for each version. -->
-		<PackageReleaseNotes>Breaking: targets .NET 11 only (net11.0); .NET 10 applications should stay on 1.0.0.35. Microsoft.AspNetCore.Components.Web dependency is now 11.0.1.
-Fixed: image blocks saved by @editorjs/image (data.file.url) now render their src; data.url still wins when both are present.
-Added: EditorJsBlockData.File (EditorJsImageFile).
+		<PackageReleaseNotes>Fixed: 1.0.0.36 was packed without staticwebassets/EjsRenderFragment.razor.js, although its static web assets manifest declares it, so every Blazor or ASP.NET Core application referencing 1.0.0.36 failed to build. Use 1.0.0.37 in place of 1.0.0.36.
+Otherwise the same as 1.0.0.36: targets .NET 11 only (net11.0), with Microsoft.AspNetCore.Components.Web 11.0.1; .NET 10 applications should stay on 1.0.0.35.
 Full notes: https://github.com/kibblewhite/EditorJsonProcessor/blob/main/CHANGELOG.md</PackageReleaseNotes>
 		<PackageLicenseFile>LICENSE</PackageLicenseFile>
 		<!-- nuget.org shows these as the "Project website" and "Source repository" links; the README's NuGet badge links back. -->
@@ -26,7 +25,12 @@ Full notes: https://github.com/kibblewhite/EditorJsonProcessor/blob/main/CHANGEL
 		<RepositoryUrl>https://github.com/kibblewhite/EditorJsonProcessor.git</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<!-- // Must stay false. From the .NET 11 SDK on, GeneratePackageOnBuild makes the static web assets pack step
+		     // (IncludeStaticWebAssetsPackItems) run before the build has resolved the static web assets, and the build's
+		     // ResolveProjectStaticWebAssets then removes the item it added: the package keeps its PackageAssets.json manifest but
+		     // loses staticwebassets\EjsRenderFragment.razor.js, and every consumer's build fails. That is how 1.0.0.36 shipped.
+		     // Package with "dotnet pack", which builds first, as .github/workflows/publish.yml does. -->
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<NoWarn>CS1591;CA1873;</NoWarn>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
