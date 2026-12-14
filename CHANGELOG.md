@@ -2,7 +2,7 @@
 
 Changes to the `EditorJsonToHtmlConverter` NuGet package. Versions before 1.0.0.33 are described in the repository's commit history.
 
-## 1.0.0.36 (unreleased)
+## 1.0.0.36 (2026-12-13)
 
 ### Breaking
 
